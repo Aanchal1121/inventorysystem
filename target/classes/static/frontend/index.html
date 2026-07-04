@@ -49,7 +49,10 @@
             <form id="loginForm">
                 <div class="input-group">
                     <label>EMAIL</label>
-                    <input type="text" id="username" placeholder="Enter your email" required>
+                    <input type="email" id="username" placeholder="Enter your email" required>
+                    <span id="emailError" style="color:red; font-size:12px; display:none;">
+                        Please enter a valid email (e.g. name@example.com)
+                    </span>
                 </div>
                 <div class="input-group">
                     <label>PASSWORD</label>
@@ -61,7 +64,6 @@
             <div class="divider">or continue with</div>
 
             <div class="social-buttons">
-                <!-- Google Button -->
                 <div id="g_id_onload"
                      data-client_id="797899685918-pq4vc9qpgeh3c6vlohpflaiku0jvmbhn.apps.googleusercontent.com"
                      data-callback="handleGoogleLogin">
@@ -74,8 +76,6 @@
                      data-shape="rectangular"
                      data-logo_alignment="left">
                 </div>
-
-                <!-- GitHub Button -->
                 <button type="button" class="github-btn" onclick="githubLogin()">
                     <img src="https://github.com/favicon.ico" width="18">
                     Sign in with GitHub
@@ -88,6 +88,33 @@
         </div>
     </div>
 </div>
+
+<script>
+// Email blur validation
+document.getElementById("username").addEventListener("blur", function() {
+    const email = this.value;
+    const regex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+    const error = document.getElementById("emailError");
+    if (email && !regex.test(email)) {
+        error.style.display = "block";
+    } else {
+        error.style.display = "none";
+    }
+});
+
+// Login form submit validation
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+    const email = document.getElementById("username").value;
+    const regex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+    const error = document.getElementById("emailError");
+    if (!regex.test(email)) {
+        e.preventDefault();
+        error.style.display = "block";
+        return;
+    }
+    error.style.display = "none";
+});
+</script>
 
 <script src="auth.js"></script>
 <script src="common.js"></script>

@@ -10,8 +10,6 @@
 <body>
 
 <div class="login-wrapper">
-
-    <!-- LEFT SIDE (same as login) -->
     <div class="left-panel">
         <div class="left-content">
             <div class="brand">
@@ -29,15 +27,12 @@
         </div>
     </div>
 
-    <!-- RIGHT SIDE - Register Form -->
     <div class="right-panel">
         <div class="login-box">
-
             <h2>Create Account</h2>
             <p class="subtitle">Register to your SIMS account</p>
 
             <form id="registerForm">
-
                 <div class="input-group">
                     <label>FULL NAME</label>
                     <input type="text" id="name" placeholder="Enter your full name" required>
@@ -46,6 +41,9 @@
                 <div class="input-group">
                     <label>EMAIL</label>
                     <input type="email" id="email" placeholder="Enter your email" required>
+                    <span id="emailError" style="color:red; font-size:12px; display:none;">
+                        Please enter a valid email (e.g. name@example.com)
+                    </span>
                 </div>
 
                 <div class="input-group">
@@ -58,21 +56,40 @@
                 <p class="register-text">
                     Already have an account? <a href="index.html">Sign in here</a>
                 </p>
-
             </form>
-
         </div>
     </div>
-
 </div>
 
 <script>
+// Email blur validation
+document.getElementById("email").addEventListener("blur", function() {
+    const email = this.value;
+    const regex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+    const error = document.getElementById("emailError");
+    if (email && !regex.test(email)) {
+        error.style.display = "block";
+    } else {
+        error.style.display = "none";
+    }
+});
+
+// Register form submit
 document.getElementById("registerForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
     const name = document.getElementById("name").value;
     const email = document.getElementById("email").value;
     const password = document.getElementById("password").value;
+
+    // Email validation on submit
+    const regex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+    if (!regex.test(email)) {
+        document.getElementById("emailError").style.display = "block";
+        return;
+    } else {
+        document.getElementById("emailError").style.display = "none";
+    }
 
     try {
         const response = await fetch("http://localhost:8080/api/auth/register", {
@@ -87,11 +104,11 @@ document.getElementById("registerForm").addEventListener("submit", async functio
             alert("Registration successful! Please login.");
             window.location.href = "/frontend/index.html";
         } else {
-            alert(data.message);
+            alert(data.message || "Registration failed!");
         }
 
     } catch (error) {
-        alert("Server se connect nahi ho pa raha!");
+        alert("Cannot connect to server!");
         console.error(error);
     }
 });

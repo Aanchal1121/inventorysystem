@@ -36,6 +36,7 @@ CREATE TABLE products (
     low_stock_threshold INT DEFAULT 10,
     FOREIGN KEY (category_id) REFERENCES categories(id),
     FOREIGN KEY (company_id) REFERENCES company(id)
+    
 );
 SHOW TABLES;
 CREATE TABLE portfolio (

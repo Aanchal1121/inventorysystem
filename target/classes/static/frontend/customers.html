@@ -15,16 +15,16 @@
             <div><h2>SIMS</h2><span>Smart Inventory</span></div>
         </div>
         <nav class="sidebar-nav">
-    <a href="/frontend/dashboard.html" class="nav-item">🏠 Dashboard</a>
-    <a href="/frontend/products.html" class="nav-item">🛍️ Products</a>
-    <a href="/frontend/orders.html" class="nav-item">📦 Orders</a>
-    <a href="/frontend/customers.html" class="nav-item">👥 Customers</a>
-    <a href="/frontend/transactions.html" class="nav-item">💳 Transactions</a>
-    <a href="/frontend/profile.html" class="nav-item">👤 Profile</a>
-</nav>
-<div class="sidebar-bottom">
-    <a href="#" onclick="logout()" class="nav-item logout">🚪 Logout</a>
-</div>
+            <a href="/frontend/dashboard.html" class="nav-item">🏠 Dashboard</a>
+            <a href="/frontend/products.html" class="nav-item">🛍️ Products</a>
+            <a href="/frontend/orders.html" class="nav-item">📦 Orders</a>
+            <a href="/frontend/customers.html" class="nav-item active">👥 Customers</a>
+            <a href="/frontend/transactions.html" class="nav-item">💳 Transactions</a>
+            <a href="/frontend/profile.html" class="nav-item">👤 Profile</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a href="#" onclick="logout()" class="nav-item logout">🚪 Logout</a>
+        </div>
     </div>
 
     <div class="main-content">
@@ -42,14 +42,19 @@
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:10px;">
                 <input type="text" id="customerName" placeholder="Full Name"
                     style="padding:12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;">
-                <input type="email" id="customerEmail" placeholder="Email"
-                    style="padding:12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;">
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                    <input type="email" id="customerEmail" placeholder="Email"
+                        style="padding:12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;">
+                    <span id="customerEmailError" style="color:red; font-size:12px; display:none;">
+                        Please enter a valid email (e.g. name@example.com)
+                    </span>
+                </div>
                 <input type="text" id="customerPhone" placeholder="Phone Number"
                     style="padding:12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;">
                 <input type="text" id="customerAddress" placeholder="Address"
                     style="padding:12px; border:1px solid #e2e8f0; border-radius:8px; font-size:14px;">
             </div>
-            <button onclick="addCustomer()"
+            <button onclick="addCustomerWithValidation()"
                 style="margin-top:14px; padding:12px 28px; background:#2563eb; color:white; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">
                 ➕ Add Customer
             </button>
@@ -81,6 +86,37 @@
         </div>
     </div>
 </div>
+
+<script>
+// Customer email blur validation
+document.getElementById("customerEmail").addEventListener("blur", function() {
+    const email = this.value;
+    const regex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+    const error = document.getElementById("customerEmailError");
+    if (email && !regex.test(email)) {
+        error.style.display = "block";
+    } else {
+        error.style.display = "none";
+    }
+});
+
+// Add customer with validation
+function addCustomerWithValidation() {
+    const email = document.getElementById("customerEmail").value;
+    const regex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
+    const error = document.getElementById("customerEmailError");
+
+    if (email && !regex.test(email)) {
+        error.style.display = "block";
+        return;
+    }
+    error.style.display = "none";
+
+    // Call original addCustomer function from customers.js
+    addCustomer();
+}
+</script>
+
 <script src="customers.js"></script>
 <script src="common.js"></script>
 <script src="theme.js"></script>
