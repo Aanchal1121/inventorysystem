@@ -1,18 +1,15 @@
 const API = "http://localhost:8080/api/transactions";
 
-// ===== AUTH CHECK =====
 if (localStorage.getItem("loggedIn") !== "true") {
     window.location.href = "/frontend/index.html";
 }
 
-// ===== LOGOUT =====
 function logout() {
     localStorage.removeItem("loggedIn");
     localStorage.removeItem("currentUser");
     window.location.href = "/frontend/index.html";
 }
 
-// ===== FETCH ALL TRANSACTIONS =====
 async function fetchTransactions() {
     try {
         const res = await fetch(API);
@@ -23,22 +20,18 @@ async function fetchTransactions() {
     }
 }
 
-// ===== DISPLAY TRANSACTIONS =====
 function displayTransactions(transactions) {
     const table = document.getElementById("transactionTable");
     table.innerHTML = "";
-
     if (transactions.length === 0) {
         table.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:20px;">No transactions found</td></tr>`;
         return;
     }
-
     transactions.forEach(t => {
         const isIN = t.type === 'IN';
         const typeColor = isIN ? '#16a34a' : '#dc2626';
         const typeLabel = isIN ? '📥 IN' : '📤 OUT';
         const date = t.date ? new Date(t.date).toLocaleDateString('en-IN') : '-';
-
         table.innerHTML += `
         <tr>
             <td>${t.id}</td>
@@ -62,7 +55,6 @@ function displayTransactions(transactions) {
     });
 }
 
-// ===== ADD TRANSACTION =====
 async function addTransaction() {
     const productId   = document.getElementById("productId").value;
     const productName = document.getElementById("productName").value;
@@ -72,10 +64,9 @@ async function addTransaction() {
     const note        = document.getElementById("note").value;
 
     if (!productName || !quantity || !type) {
-        alert("Product Name, Type aur Quantity zaroori hain!");
+        alert("Product Name, Type and Quantity are required!");
         return;
     }
-
     try {
         const res = await fetch(API, {
             method: "POST",
@@ -87,33 +78,30 @@ async function addTransaction() {
                 note
             })
         });
-
         if (res.ok) {
             ["productId","productName","companyName","quantity","note"]
                 .forEach(id => document.getElementById(id).value = "");
             document.getElementById("type").value = "IN";
             fetchTransactions();
         } else {
-            alert("Transaction add nahi hua!");
+            alert("Transaction could not be added!");
         }
     } catch (err) {
         console.error("Error:", err);
     }
 }
 
-// ===== DELETE TRANSACTION =====
 async function deleteTransaction(id) {
-    if (!confirm("Delete karna chahte ho?")) return;
+    if (!confirm("Are you sure you want to delete this transaction?")) return;
     try {
         const res = await fetch(`${API}/${id}`, { method: "DELETE" });
         if (res.ok) fetchTransactions();
-        else alert("Delete nahi hua!");
+        else alert("Could not delete!");
     } catch (err) {
         console.error("Error:", err);
     }
 }
 
-// ===== SEARCH =====
 function searchTransaction() {
     const query = document.getElementById("search").value.toLowerCase();
     const rows = document.querySelectorAll("#transactionTable tr");
@@ -122,7 +110,6 @@ function searchTransaction() {
     });
 }
 
-// ===== THEME =====
 function toggleTheme() {
     document.body.classList.toggle("dark-mode");
     localStorage.setItem("theme",
@@ -134,5 +121,4 @@ if (localStorage.getItem("theme") === "dark") {
     document.body.classList.add("dark-mode");
 }
 
-// ===== LOAD =====
 fetchTransactions();
